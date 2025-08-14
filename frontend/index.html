@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feedback Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+        
+        #login-form h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 300;
+        }
+        
+        .form-group {
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.2);
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,0.3);
+        }
+        
+        .error {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        #dashboard {
+            padding: 20px;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        
+        #dashboard h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        select {
+            padding: 10px;
+            border: 2px solid #e1e1e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e1e1e1;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        #feedback-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        #feedback-form h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        #feedback-form input,
+        #feedback-form textarea,
+        #feedback-form select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #e1e1e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        #feedback-form textarea {
+            height: 100px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="login-form">
+            <h2>Login</h2>
+            <div class="form-group">
+                <input type="email" id="email" placeholder="Email" value="admin@example.com">
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Password" value="password">
+            </div>
+            <button onclick="login()">Login</button>
+            <div id="login-error" class="error"></div>
+        </div>
+
+        <div id="dashboard" style="display:none;">
+            <div class="dashboard-header">
+                <h1>Customer Feedback Dashboard</h1>
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+            
+            <div class="filters">
+                <select id="category-filter" onchange="loadFeedback()">
+                    <option value="">All Categories</option>
+                    <option value="bug">Bug</option>
+                    <option value="feature">Feature Request</option>
+                    <option value="improvement">Improvement</option>
+                    <option value="complaint">Complaint</option>
+                </select>
+                <select id="status-filter" onchange="loadFeedback()">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select>
+                <button class="btn-primary" onclick="showAddForm()">Add Feedback</button>
+            </div>
+
+            <div id="feedback-form" style="display:none;">
+                <h3>Add Feedback</h3>
+                <input type="text" id="title" placeholder="Title"><br>
+                <textarea id="description" placeholder="Description"></textarea><br>
+                <select id="category">
+                    <option value="bug">Bug</option>
+                    <option value="feature">Feature Request</option>
+                    <option value="improvement">Improvement</option>
+                    <option value="complaint">Complaint</option>
+                </select><br>
+                <input type="email" id="customer_email" placeholder="Customer Email"><br>
+                <input type="tel" id="customer_phone" placeholder="Customer Phone"><br>
+                <select id="status">
+                    <option value="pending">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select><br>
+                <button class="btn-primary" onclick="saveFeedback()">Save</button>
+                <button class="btn-secondary" onclick="cancelForm()">Cancel</button>
+            </div>
+
+            <table id="feedback-table">
+                <thead>
+                    <tr><th>Title</th><th>Category</th><th>Status</th><th>Email</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="feedback-list"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        
+        if (token) {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            loadFeedback();
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    document.getElementById('login-form').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    loadFeedback();
+                } else {
+                    document.getElementById('login-error').textContent = data.error;
+                }
+            } catch (error) {
+                document.getElementById('login-error').textContent = 'Login failed';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            token = null;
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        let editingId = null;
+
+        async function loadFeedback() {
+            const category = document.getElementById('category-filter').value;
+            const status = document.getElementById('status-filter').value;
+            let url = 'http://localhost:3000/api/feedback?';
+            if (category) url += `category=${category}&`;
+            if (status) url += `status=${status}&`;
+            
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const tbody = document.getElementById('feedback-list');
+                tbody.innerHTML = data.map(item => `
+                    <tr>
+                        <td>${item.title}</td>
+                        <td>${item.category}</td>
+                        <td><span style="padding: 4px 8px; border-radius: 4px; background: ${getStatusColor(item.status)}; color: white; font-size: 12px;">${item.status}</span></td>
+                        <td>${item.customer_email}</td>
+                        <td>
+                            <button class="btn-primary" onclick="editFeedback(${item.id})">Edit</button>
+                            <button class="btn-danger" onclick="deleteFeedback(${item.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Failed to load feedback');
+            }
+        }
+
+        function getStatusColor(status) {
+            switch(status) {
+                case 'pending': return '#ffc107';
+                case 'in-progress': return '#007bff';
+                case 'resolved': return '#28a745';
+                case 'closed': return '#6c757d';
+                default: return '#6c757d';
+            }
+        }
+
+        function showAddForm() {
+            document.getElementById('feedback-form').style.display = 'block';
+        }
+
+        function cancelForm() {
+            document.getElementById('feedback-form').style.display = 'none';
+            document.getElementById('title').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('category').value = 'bug';
+            document.getElementById('customer_email').value = '';
+            document.getElementById('customer_phone').value = '';
+            document.getElementById('status').value = 'pending';
+            editingId = null;
+        }
+
+        async function editFeedback(id) {
+            try {
+                const response = await fetch(`http://localhost:3000/api/feedback`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                const feedback = data.find(item => item.id === id);
+                
+                if (feedback) {
+                    document.getElementById('title').value = feedback.title;
+                    document.getElementById('description').value = feedback.description;
+                    document.getElementById('category').value = feedback.category;
+                    document.getElementById('customer_email').value = feedback.customer_email;
+                    document.getElementById('customer_phone').value = feedback.customer_phone || '';
+                    document.getElementById('status').value = feedback.status;
+                    editingId = id;
+                    showAddForm();
+                }
+            } catch (error) {
+                console.error('Failed to load feedback for editing');
+            }
+        }
+
+        async function saveFeedback() {
+            const feedback = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value,
+                customer_email: document.getElementById('customer_email').value,
+                customer_phone: document.getElementById('customer_phone').value,
+                status: document.getElementById('status').value
+            };
+
+            try {
+                let response;
+                if (editingId) {
+                    response = await fetch(`http://localhost:3000/api/feedback/${editingId}`, {
+                        method: 'PUT',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(feedback)
+                    });
+                } else {
+                    response = await fetch('http://localhost:3000/api/feedback', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(feedback)
+                    });
+                }
+
+                if (response.ok) {
+                    cancelForm();
+                    loadFeedback();
+                }
+            } catch (error) {
+                console.error('Failed to save feedback');
+            }
+        }
+
+        async function deleteFeedback(id) {
+            if (confirm('Delete this feedback?')) {
+                try {
+                    await fetch(`http://localhost:3000/api/feedback/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    loadFeedback();
+                } catch (error) {
+                    console.error('Failed to delete feedback');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
